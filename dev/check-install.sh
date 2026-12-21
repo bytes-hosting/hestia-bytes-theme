@@ -56,7 +56,8 @@ grep -q "^THEME='default'" $H/conf/hestia.conf || fail "the server theme was not
 grep -q "^THEME='default'" $H/data/users/demo/user.conf || fail "the user theme was not reset"
 
 # One-command install, from an archive like the one GitHub makes
-mkdir /pack && cp -r /repo/. /pack/hestia-bytes-theme-main && rm -rf /pack/*/.git /pack/*/.hestia /pack/*/.cache
+mkdir -p /pack/hestia-bytes-theme-main
+tar -C /repo --exclude ./.git --exclude ./.hestia --exclude ./.cache -cf - . | tar -C /pack/hestia-bytes-theme-main -xf -
 pack() { tar -czf /tmp/theme.tar.gz -C /pack hestia-bytes-theme-main; }
 get() { HESTIA_THEME_URL=file:///tmp/theme.tar.gz bash -s -- "$@" < /repo/get.sh > /tmp/get.log 2>&1; }
 theme() { grep '^THEME=' $H/conf/hestia.conf | cut -d"'" -f2; }
