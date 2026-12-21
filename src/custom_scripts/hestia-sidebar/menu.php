@@ -12,7 +12,13 @@ $has = $c_has;
 $allowed = $c_allowed;
 $apiLevel = (int) hsb_opt("API_SYSTEM");
 
-// item: [label, icon, href, url prefixes that make it active, badge, visible]
+// Counted by Hestia since 1.10.11, and shown only to users who have incremental backups
+$snapshots = null;
+if (($u["BACKUPS_INCREMENTAL"] ?? "") === "yes" && isset($u["U_BACKUPS_INCREMENTAL"])) {
+	$snapshots = (int) $u["U_BACKUPS_INCREMENTAL"];
+}
+
+// item: [label, icon, href, url prefixes that make it active, badge, visible, second badge: [label, icon, value]]
 $menu = [
 	"accounts" => [
 		"label" => hsb_t("Accounts"),
@@ -79,6 +85,7 @@ $menu = [
 				($allowed("BACKUPS") ||
 					($u["U_BACKUPS"] ?? "0") !== "0" ||
 					($u["BACKUPS_INCREMENTAL"] ?? "") === "yes"),
+				$snapshots === null ? null : [hsb_t("Snapshots"), "fa-vault", $snapshots],
 			],
 		],
 	],
@@ -242,6 +249,7 @@ ob_start();
 						<i class="fas <?= hsb_e($item[1]) ?>"></i>
 						<span class="hsb-link-label"><?= hsb_e($item[0]) ?></span>
 						<?php if (($item[4] ?? "") !== "") { ?><span class="hsb-badge"><?= hsb_e($item[4]) ?></span><?php } ?>
+						<?php if (isset($item[6])) { ?><span class="hsb-badge" title="<?= hsb_e($item[6][0]) ?>"><i class="fas <?= hsb_e($item[6][1]) ?>"></i><span class="u-hidden-visually"><?= hsb_e($item[6][0]) ?></span> <?= hsb_e($item[6][2]) ?></span><?php } ?>
 					</a>
 				</li>
 				<?php } ?>

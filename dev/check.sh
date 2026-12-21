@@ -136,12 +136,19 @@ check_access() {
 	is "direct request to the loader" 404 "$(req admin "" sidebar /js/custom_scripts/hestia-sidebar.php)"
 }
 
+snapshots() { sed -nE 's/.*class="hsb-badge" title=.*fa-vault.*> ([0-9]+)<.*/\1/p' "$OUT"; }
 check_menu() {
 	req admin "" sidebar /list/firewall/ > /dev/null
 	is "admin menu groups" "accounts hosting tools server security monitoring" "$(grep -oE 'data-key="[a-z]+"' "$OUT" | cut -d'"' -f2 | xargs)"
 	is "active item" /list/firewall/ "$(grep -oE 'href="[^"?]+[^"]*" class="hsb-link is-active"' "$OUT" | cut -d'"' -f2)"
 	req demo "" sidebar /list/web/ > /dev/null
 	is "user menu groups" "hosting tools" "$(grep -oE 'data-key="[a-z]+"' "$OUT" | cut -d'"' -f2 | xargs)"
+	# Only demo has incremental backups; Hestia reports the number of snapshots since 1.10.11
+	local counted=""
+	if grep -q '"U_BACKUPS_INCREMENTAL"' "$H/bin/v-list-user"; then counted=3; fi
+	is "snapshot counter" "$counted" "$(snapshots)"
+	req admin "" sidebar /list/web/ > /dev/null
+	is "no snapshot counter without incremental backups" "" "$(snapshots)"
 	req admin demo sidebar /list/web/ > /dev/null
 	is "menu when signed in as a user" "hosting tools" "$(grep -oE 'data-key="[a-z]+"' "$OUT" | cut -d'"' -f2 | xargs)"
 }
